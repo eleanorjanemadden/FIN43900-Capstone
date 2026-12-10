@@ -7,12 +7,79 @@ import math
 from pathlib import Path
 import streamlit as st
 from apple_valuation import SOURCE_COMMIT, SOURCE_LEDGER, dated_refresh
+import committee_ai
 import gs10
 import mandate
 import portfolio
 
 # Reload the engine so a browser rerun picks up saved training-input changes.
 importlib.reload(portfolio)
+
+
+def clear_committee_review():
+    st.session_state.pop("committee_review", None)
+    st.session_state.pop("committee_confirmed", None)
+    st.session_state.pop("committee_error", None)
+
+
+def clear_manual_committee_review():
+    review = st.session_state.get("committee_review")
+    if review is not None and review["source"] == "Manually supplied model output":
+        clear_committee_review()
+
+
+def show_committee_permission():
+    st.subheader("Meridian committee permission")
+    note = st.text_area("Fictional Meridian committee note", key="committee_note",
+                        on_change=clear_committee_review)
+    interpret = st.button("Interpret note", disabled=not note.strip())
+    with st.expander("Manual fallback"):
+        st.caption(f"Copy this prompt into Purdue GenAI Studio ({committee_ai.MODEL}). "
+                   "Paste its actual JSON output below.")
+        st.code(committee_ai.committee_prompt(note), language=None)
+        manual_output = st.text_area("Model output JSON", key="manual_committee_output",
+                                     on_change=clear_manual_committee_review)
+        use_manual = st.button("Validate pasted output",
+                               disabled=not note.strip() or not manual_output.strip())
+
+    if interpret or use_manual:
+        clear_committee_review()
+        try:
+            if interpret:
+                with st.spinner("Interpreting the note with Purdue GenAI Studio…"):
+                    result = committee_ai.interpret_committee_note(note)
+                source = f"Purdue GenAI Studio API · {committee_ai.MODEL}"
+            else:
+                result = committee_ai.validate_interpretation(note, manual_output)
+                source = "Manually supplied model output"
+            st.session_state["committee_review"] = {"note": note, "result": result, "source": source}
+        except ValueError as error:
+            st.session_state["committee_error"] = str(error)
+
+    if error_message := st.session_state.get("committee_error"):
+        st.error(error_message)
+    review = st.session_state.get("committee_review")
+    if review is None or review["note"] != note:
+        st.write("Committee permission: pending interpretation.")
+        return False
+
+    result = review["result"]
+    st.caption(review["source"])
+    if result["quote"] is not None:
+        st.caption("Supporting quote from the note")
+        st.text(result["quote"])
+    if result["status"] != "permitted":
+        st.write(f"Committee permission: {result['status']}.")
+        return False
+
+    confirmed = st.checkbox(
+        "I confirm the quote and full note support an adopted committee decision "
+        "authorizing a direct AAPL position in the paper pilot.",
+        key="committee_confirmed",
+    )
+    st.write("Committee permission: permitted and confirmed." if confirmed
+             else "Committee permission: permitted by the interpretation, awaiting analyst confirmation.")
+    return confirmed
 
 
 def show_apple_valuation():
@@ -41,10 +108,9 @@ def show_apple_valuation():
             st.error("Enter a finite, positive comparison price to evaluate direct AAPL eligibility.")
     except (ArithmeticError, ValueError) as error:
         st.error(f"Apple valuation unavailable. Direct AAPL eligibility is blocked. {error}")
-    effective_cap = 0.0
     st.metric("Valuation-based direct AAPL cap", f"{valuation_cap:.0%}")
+    effective_cap = valuation_cap if show_committee_permission() else 0.0
     st.metric("Effective direct AAPL cap", f"{effective_cap:.0%}")
-    st.caption("Committee-note permission is pending. The effective cap stays at 0% until permission is validated.")
     st.caption(
         f"Project 1 WACC continues to use its embedded ${dated_refresh.PRICE:.2f} close. "
         f"[Source ledger]({SOURCE_LEDGER}) · Commit `{SOURCE_COMMIT}`"
@@ -271,6 +337,10 @@ try:
     if answer is not None:
         direct_weight = sum(answer["weights"][index] for index in bounds)
         st.caption(f"Constrained portfolio direct AAPL weight: {direct_weight:.2%}.")
+        if direct_weight > 0:
+            st.caption("Illustrative paper allocation. The 8% company-issuer check remains unresolved.")
+    else:
+        st.caption("Constrained portfolio direct AAPL weight: unavailable.")
     if bounds:
         st.caption("The formula baselines are diagnostics and keep their formula weights. "
                    "The issuer check remains unresolved, including indirect Apple exposure through VT.")
@@ -279,6 +349,9 @@ try:
         st.caption("These scenarios use the current inputs and fixed cost assumptions. "
                    "Actual costs require separate evidence. The constrained search reruns at "
                    "each cost, with the same numerical threshold and reserve minimum.")
+        if bounds and effective_apple_cap > 0:
+            st.caption("Any positive direct AAPL weight is an illustrative paper allocation. "
+                       "The 8% company-issuer check remains unresolved.")
         scenarios = []
         for bps in (0, 25, 50, 100):
             cost = bps / 10_000

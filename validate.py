@@ -5,6 +5,7 @@ from datetime import date
 from decimal import Decimal
 import io
 import json
+import os
 from itertools import product
 from pathlib import Path
 import shutil
@@ -14,6 +15,7 @@ import tempfile
 from unittest.mock import patch
 from streamlit.testing.v1 import AppTest
 from apple_valuation import dated_refresh
+import committee_ai
 import gs10
 import portfolio as p
 
@@ -23,6 +25,75 @@ ROOT = Path(__file__).resolve().parent
 def check(condition, description):
     assert condition, description
     print('PASS:', description)
+
+
+def check_committee_workflow(app):
+    note = "The Meridian committee voted to authorize a direct AAPL holding in the paper pilot."
+    permitted = json.dumps({"status": "permitted", "quote": note})
+    envelope = json.dumps({"choices": [{"message": {"content": permitted}}]}).encode()
+
+    def widget(kind, label):
+        return next(item for item in getattr(app, kind) if item.label == label)
+
+    def confirmation():
+        return next((item for item in app.checkbox if item.key == "committee_confirmed"), None)
+
+    def submit_manual(output):
+        widget("text_area", "Model output JSON").set_value(output).run()
+        widget("button", "Validate pasted output").click().run()
+
+    with patch.dict(os.environ, {committee_ai.API_KEY_ENV: "fixture-key"}), \
+            patch("committee_ai.urlopen", side_effect=lambda *args, **kwargs: io.BytesIO(envelope)) as post:
+        widget("text_area", "Fictional Meridian committee note").set_value(note).run()
+        check(post.call_count == 0, "Editing the committee note does not call Purdue")
+        widget("button", "Interpret note").click().run()
+        request = post.call_args.args[0]
+        body = json.loads(request.data)
+        check(post.call_count == 1 and request.full_url == committee_ai.API_URL
+              and request.get_header("Authorization") == "Bearer fixture-key"
+              and body["model"] == committee_ai.MODEL
+              and body["response_format"]["json_schema"]["schema"] == committee_ai.SCHEMA
+              and body["messages"][0]["content"] == committee_ai.committee_prompt(note)
+              and any(element.value == committee_ai.committee_prompt(note) for element in app.code)
+              and confirmation() is not None and not confirmation().value,
+              "Interpret button sends the documented request and exposes the same prompt for manual review")
+        confirmation().set_value(True).run()
+        table = app.dataframe[0].value.set_index("Measure or rule")
+        check(post.call_count == 1 and widget("metric", "Effective direct AAPL cap").value == "0%"
+              and any("permitted and confirmed" in item.value for item in app.markdown)
+              and table.loc["AAPL weight", "Constrained portfolio"] == "0.00%",
+              "Confirmed committee permission keeps the archived AAPL cap and allocation at zero")
+        widget("button", "Interpret note").click().run()
+        check(post.call_count == 2 and confirmation() is not None and not confirmation().value,
+              "Reinterpreting a note requires fresh analyst confirmation")
+
+    with patch.dict(os.environ, {committee_ai.API_KEY_ENV: ""}):
+        widget("button", "Interpret note").click().run()
+        check(confirmation() is None and any(committee_ai.API_KEY_ENV in error.value for error in app.error),
+              "Missing API credential clears permission and offers manual fallback")
+        submit_manual(permitted)
+        check(confirmation() is not None and not confirmation().value
+              and any("Manually supplied model output" in item.value for item in app.caption),
+              "Valid manually supplied output requires analyst confirmation")
+        confirmation().set_value(True).run()
+        widget("text_area", "Model output JSON").set_value(permitted + "\n").run()
+        check(confirmation() is None, "Editing manually supplied output clears its confirmation")
+        widget("button", "Validate pasted output").click().run()
+        confirmation().set_value(True).run()
+
+        ambiguous = "The analyst suggested monitoring AAPL. The committee left the decision open."
+        widget("text_area", "Fictional Meridian committee note").set_value(ambiguous).run()
+        check(confirmation() is None and any("pending interpretation" in item.value for item in app.markdown),
+              "Editing the note clears a previously confirmed interpretation")
+        submit_manual(json.dumps({"status": "unclear", "quote": ambiguous}))
+        check(confirmation() is None and any("Committee permission: unclear" in item.value for item in app.markdown),
+              "An ambiguous note cannot be confirmed as permission")
+        submit_manual("{invalid")
+        check(confirmation() is None and any("JSON object" in error.value for error in app.error),
+              "Malformed model output cannot be confirmed")
+        submit_manual(permitted)
+        check(confirmation() is None and any("verbatim" in error.value for error in app.error),
+              "A mismatched quote cannot be confirmed")
 
 
 def run_search(returns=p.RETURNS, correlations=p.CORRELATIONS, objective=.065,
@@ -290,6 +361,7 @@ def main():
         if scenario[1] == "Constrained portfolio":
             assert "AAPL 0.00%" in scenario[2]
     check(True, "Capstone archived case and built-in cost scenarios enforce zero direct AAPL")
+    check_committee_workflow(apple_app)
     price_control = next(w for w in apple_app.text_input if w.label == "AAPL comparison price (USD)")
     price_control.set_value("").run()
     check(any("finite, positive comparison price" in error.value for error in apple_app.error)
@@ -380,7 +452,7 @@ def main():
     # Edit the actual engine file in an isolated copy; app must change on reload.
     with tempfile.TemporaryDirectory() as folder:
         temp=Path(folder)
-        for name in ['app.py','portfolio.py','mandate.py','gs10.py','prices.csv']:
+        for name in ['app.py','committee_ai.py','portfolio.py','mandate.py','gs10.py','prices.csv']:
             shutil.copy2(ROOT/name,temp/name)
         shutil.copytree(ROOT / "apple_valuation", temp / "apple_valuation",
                         ignore=shutil.ignore_patterns("__pycache__"))
