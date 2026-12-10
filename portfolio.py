@@ -82,8 +82,9 @@ def baseline_weights():
 
 
 def search_portfolio(returns, volatilities, correlations, objective,
-                     eligible, reserve_minimum, *, additional_cost=0.0):
-    """Search the five-point grid with a flat annual cost in decimal return units."""
+                     eligible, reserve_minimum, *, additional_cost=0.0,
+                     upper_bounds=None):
+    """Search the five-point grid. Upper bounds map asset indices to fractional weights."""
     n = len(returns)
     if not 3 <= n <= 6 or len(volatilities) != n or len(eligible) != n:
         raise ValueError("Use three to six assets with matching input lengths.")
@@ -93,6 +94,12 @@ def search_portfolio(returns, volatilities, correlations, objective,
         raise ValueError("Reserve minimum must be between 0 and 100%.")
     if not math.isfinite(additional_cost) or additional_cost < 0:
         raise ValueError("Annual additional cost must be finite and nonnegative.")
+    bounds = {} if upper_bounds is None else upper_bounds
+    for index, limit in bounds.items():
+        if not isinstance(index, int) or not 0 <= index < n:
+            raise ValueError("Each upper bound must refer to an asset index.")
+        if not math.isfinite(limit) or not 0 <= limit <= 1:
+            raise ValueError("Asset upper bounds must be between 0 and 100%.")
     covariance = covariance_matrix(volatilities, correlations)
 
     def mixes(remaining, slots):
@@ -106,6 +113,8 @@ def search_portfolio(returns, volatilities, correlations, objective,
 
     best = None
     for weights in mixes(20, n):
+        if any(weights[index] > limit for index, limit in bounds.items()):
+            continue
         result = expected_return(weights, returns)
         reserve = reserve_weight(weights, eligible)
         if result - additional_cost < objective - 1e-12 or reserve < reserve_minimum - 1e-12:

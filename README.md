@@ -32,6 +32,14 @@ Set **Annual additional cost assumption (bps)** in the sidebar. It defaults to 0
 
 Run `python validate.py` for calculation checks and Streamlit interaction tests. [Executed comparison and cost checks](outputs/cost-stress-validation.txt)
 
+## Capstone Step 5A
+
+The app computes the July 31, 2026 Apple valuation from the pinned Project 1 engine in `apple_valuation/`. Its embedded $308.91 unadjusted close continues to feed WACC. The comparison input starts at that archived close. Alternative comparison prices are hypothetical. A finite positive price at or below the full-precision fair value gives a 5% valuation-based direct AAPL cap. The effective cap stays at 0% while validated committee-note permission is pending. [Pinned Project 1 source ledger](https://github.com/eleanorjanemadden/Project-1-Corporate-Finance-Application-Apple-Inc./blob/b1800da9abd4eaca9905f087b273cfda1922476a/Additional%20files/docs/source_ledger.csv)
+
+Select **Include bundled AAPL monthly data** to add Apple to the constrained search. The inherited `prices.csv` remains the default. The portfolio data are a frozen classroom snapshot through September 2026 and have a later information cutoff than the July valuation. The 8% company-issuer check remains unresolved, including indirect Apple exposure through VT.
+
+`data/aapl_monthly.csv` contains 60 Yahoo Finance monthly adjusted closes in USD, October 2021 through September 2026. The raw response was retrieved on December 10, 2026 UTC and is saved in `data/AAPL_yahoo.json`. Each UTC timestamp is formatted as `YYYY-MM-01` and paired with the same index in `indicators.adjclose[0].adjclose`. The app requires an exact date match before adding the column. Adjustments reflect the provider's retrieval vintage. [Yahoo Finance chart request](https://query2.finance.yahoo.com/v8/finance/chart/AAPL?period1=1633046400&period2=1790812800&interval=1mo&includeAdjustedClose=true)
+
 The command writes [allocations.csv](outputs/allocations.csv), full-precision estimates in `outputs/results.json`, and mandate-checker output in `outputs/mandate_search_run.txt`. [Visible executed result](outputs/week-12-result.md)
 
 ## Submission recordings

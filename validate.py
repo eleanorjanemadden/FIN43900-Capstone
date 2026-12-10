@@ -13,6 +13,7 @@ import sys
 import tempfile
 from unittest.mock import patch
 from streamlit.testing.v1 import AppTest
+from apple_valuation import dated_refresh
 import gs10
 import portfolio as p
 
@@ -60,7 +61,10 @@ def check_comparison(at, monthly, constrained_weights, *, estimates=None,
             "Long-only weights": "Pass",
             "After-cost return screen (≥ 6.50%)": "Pass" if after_cost >= .065 - 1e-12 else "Fail",
             f"Reserve allocation (≥ {minimum:.2%})": "Pass" if reserve >= minimum - 1e-12 else "Fail",
-            "Project 2 universe (BIL, IEF, LQD, VT)": "Pass",
+            "Project 2 universe (BIL, IEF, LQD, VT)": (
+                "Fail" if any(asset == "AAPL" and weight > 0
+                              for asset, weight in zip(monthly.columns, weights)) else "Pass"
+            ),
             "Liquidity (≥ 90% within 5 business days)": "Unresolved",
             "Company issuer limit (≤ 8%, subject to exemptions)": "Unresolved",
             "Live borrowing, short sales and derivatives restrictions": "Unresolved",
@@ -177,6 +181,11 @@ def main():
     check(p.search_portfolio(**costs, additional_cost=.005) is not None and
           p.search_portfolio(**costs, additional_cost=.005001) is None,
           'An exact after-cost threshold is feasible and a higher cost makes the same grid infeasible')
+    synthetic = dict(costs, volatilities=[.1, .1, .001])
+    check(p.search_portfolio(**synthetic)["weights"][2] == 1.0
+          and p.search_portfolio(**synthetic, upper_bounds={2: .05})["weights"][2] == .05
+          and p.search_portfolio(**synthetic, upper_bounds={2: 0.0})["weights"][2] == 0.0,
+          "Synthetic search respects both a 5% asset bound and a zero-weight exclusion")
 
     # Same main function and output as the preserved GitHub engine.
     old = subprocess.check_output([sys.executable, str(ROOT / 'instructions/lab14_portfolio.py')])
@@ -244,34 +253,79 @@ def main():
     monthly = df.pct_change().dropna()
     gs10_readouts = check_gs10(at)
     all_months = check_comparison(at, monthly, [.60, 0, 0, .40])
+    apple_metrics = {metric.label: metric.value for metric in at.metric}
+    check(abs(dated_refresh.calculate()["valuation"]["per_share"] - 119.59693000284561) < 1e-10
+          and apple_metrics["Apple fair value per share"] == "$119.60"
+          and apple_metrics["Valuation-based direct AAPL cap"] == "0%"
+          and apple_metrics["Effective direct AAPL cap"] == "0%"
+          and any("Constrained portfolio direct AAPL weight: 0.00%" in item.value
+                  for item in at.caption),
+          "Archived Apple valuation and both direct caps match the default case")
+
+    apple_prices = pd.read_csv(ROOT / "data/aapl_monthly.csv", index_col=0)
+    check(apple_prices.index.equals(df.index), "Bundled AAPL dates match the complete ETF sample")
+    apple_snapshot = df.join(apple_prices)
+    apple_monthly = apple_snapshot.pct_change().dropna()
+    original = p.estimate_from_csv(ROOT / "prices.csv")
+    augmented = p.estimate_from_csv(io.StringIO(apple_snapshot.to_csv()))
+    check(all(abs(a - b) < 1e-12 for field in ("returns", "volatilities")
+              for a, b in zip(original[field], augmented[field]))
+          and all(abs(a - b) < 1e-12
+                  for original_row, augmented_row in zip(original["correlations"], augmented["correlations"])
+                  for a, b in zip(original_row, augmented_row)),
+          "Appending AAPL preserves the ETF return, volatility and correlation estimates")
+    constrained = p.search_portfolio(augmented["returns"], augmented["volatilities"],
+                                     augmented["correlations"], .065,
+                                     [True, True, False, False, False], .03, upper_bounds={4: 0.0})
+    check(constrained["weights"] == [.60, 0, 0, .40, 0]
+          and abs(constrained["return"] - .06614541296479183) < 1e-12
+          and abs(constrained["volatility"] - .06051842314618742) < 1e-12,
+          "Augmented snapshot reproduces the submitted allocation and full-precision estimates")
+    apple_app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=20).run()
+    apple_control = next(w for w in apple_app.checkbox if w.label == "Include bundled AAPL monthly data")
+    apple_control.set_value(True).run()
+    check_comparison(apple_app, apple_monthly, [.60, 0, 0, .40, 0],
+                     eligible=(True, True, False, False, False))
+    for scenario in apple_app.dataframe[1].value.itertuples(index=False, name=None):
+        if scenario[1] == "Constrained portfolio":
+            assert "AAPL 0.00%" in scenario[2]
+    check(True, "Capstone archived case and built-in cost scenarios enforce zero direct AAPL")
+    price_control = next(w for w in apple_app.text_input if w.label == "AAPL comparison price (USD)")
+    price_control.set_value("").run()
+    check(any("finite, positive comparison price" in error.value for error in apple_app.error)
+          and {metric.label: metric.value for metric in apple_app.metric}["Effective direct AAPL cap"] == "0%",
+          "A missing comparison price blocks direct AAPL eligibility")
+    def sensitivity_metrics():
+        return [metric for metric in at.metric if metric.label.startswith("Largest weight change")]
+
     stress_all = check_cost_scenarios(at, monthly)
     check(True, 'All-month 0/25/50/100 bps tables match independent grid and baseline calculations')
     cost_control = next(w for w in at.number_input if w.label == "Annual additional cost assumption (bps)")
     cost_control.set_value(15.0).run()
     check_comparison(at, monthly, [.55, 0, 0, .45], cost=.0015)
-    check([(metric.label, metric.value) for metric in at.metric] == [
+    check([(metric.label, metric.value) for metric in sensitivity_metrics()] == [
         ("Largest weight change vs. as loaded at the same cost (percentage points)", "0.00"),
         ("Largest weight change vs. zero-cost paper reference (percentage points)", "5.00"),
     ], '15 bps distinguishes same-cost stability from the move away from the zero-cost paper reference')
     cost_control.set_value(25.0).run()
     check_comparison(at, monthly, [.55, 0, 0, .45], cost=.0025)
-    check([metric.value for metric in at.metric] == ["0.00", "5.00"] and
+    check([metric.value for metric in sensitivity_metrics()] == ["0.00", "5.00"] and
           all(list(table.value["Weight (%)"]) == ["55.00", "0.00", "0.00", "45.00"]
               for table in at.table),
           'Editable 25 bps cost reoptimizes both all-month sensitivity mixes at the unchanged objective')
     next(w for w in at.number_input if w.label == "Annual additional cost assumption (bps)").set_value(0.0).run()
     check(True, 'All-month app weights, risk, return, reserve, and verdicts agree with independent calculations')
     next(w for w in at.checkbox if w.label == "Use included Project 2 prices.csv").set_value(False).run()
-    check(len(at.metric) == 1 and '9.44%' in '\n'.join(x.value for x in at.markdown), 'App displays training volatility')
+    check(len(sensitivity_metrics()) == 1 and '9.44%' in '\n'.join(x.value for x in at.markdown), 'App displays training volatility')
     next(w for w in at.number_input if w.label == "Global equity index fund return estimate (%)").set_value(7.0).run()
-    check(not at.exception and at.metric[0].value=='25.00' and
+    check(not at.exception and sensitivity_metrics()[0].value=='25.00' and
           '12.94%' in '\n'.join(x.value for x in at.markdown),
           'App widget stress displays 12.94% and 25.00-point change')
     next(w for w in at.checkbox if w.label == "Use included Project 2 prices.csv").set_value(True).run()
     check(not at.exception and '60.00' in at.table[0].value.to_string(),
           'Bundled CSV loads in the app')
     next(w for w in at.checkbox if w.label == "Last 36 months").set_value(True).run()
-    check(not at.exception and [metric.value for metric in at.metric] == ['25.00', '25.00'] and
+    check(not at.exception and [metric.value for metric in sensitivity_metrics()] == ['25.00', '25.00'] and
           '85.00' in at.table[0].value.to_string(),
           '36-month app switch displays 85% BIL and 25.00-point change')
     recent = monthly.tail(36)
@@ -299,7 +353,7 @@ def main():
     check(not at.exception and len(at.error) == 1 and "6.50%" in at.error[0].value
           and "Stop the paper pilot and return to committee" in at.error[0].value
           and all(cost_failure["Constrained portfolio"] == "N/A")
-          and [metric.value for metric in at.metric] == ["N/A", "N/A"]
+          and [metric.value for metric in sensitivity_metrics()] == ["N/A", "N/A"]
           and list(stress_failure.loc[
               (stress_failure["Annual cost (bps)"] == 100)
               & (stress_failure["Portfolio"] == "Constrained portfolio"),
@@ -328,6 +382,8 @@ def main():
         temp=Path(folder)
         for name in ['app.py','portfolio.py','mandate.py','gs10.py','prices.csv']:
             shutil.copy2(ROOT/name,temp/name)
+        shutil.copytree(ROOT / "apple_valuation", temp / "apple_valuation",
+                        ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copytree(gs10.DATA, temp / 'evidence/lab-17/data')
         source=(temp/'portfolio.py').read_text()
         changed=source.replace('[0.05, 0.80, 1.00, 0.25]', '[0.05, 0.80, 1.00, 0.50]').replace(

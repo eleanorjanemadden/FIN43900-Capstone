@@ -1,15 +1,69 @@
 """Run: python3 -m streamlit run app.py."""
+import csv
 import hashlib
 import importlib
 import io
+import math
 from pathlib import Path
 import streamlit as st
+from apple_valuation import SOURCE_COMMIT, SOURCE_LEDGER, dated_refresh
 import gs10
 import mandate
 import portfolio
 
 # Reload the engine so a browser rerun picks up saved training-input changes.
 importlib.reload(portfolio)
+
+
+def show_apple_valuation():
+    st.subheader("Apple valuation · July 31, 2026")
+    comparison_input = st.text_input(
+        "AAPL comparison price (USD)", value=f"{dated_refresh.PRICE:.2f}",
+        help="Default is the archived July 31 unadjusted close. Alternative prices are hypothetical.",
+    )
+    try:
+        comparison_price = float(comparison_input)
+    except ValueError:
+        comparison_price = math.nan
+    valuation_cap = 0.0
+    try:
+        fair_value = dated_refresh.calculate()["valuation"]["per_share"]
+        if not math.isfinite(fair_value) or fair_value <= 0:
+            raise ValueError("The computed value must be finite and positive.")
+        st.metric("Apple fair value per share", f"${fair_value:,.2f}")
+        if math.isfinite(comparison_price) and comparison_price > 0:
+            if comparison_price == dated_refresh.PRICE:
+                st.caption("Comparison price uses the archived July 31, 2026 unadjusted close.")
+            else:
+                st.caption("The entered comparison price is hypothetical.")
+            valuation_cap = 0.05 if comparison_price <= fair_value else 0.0
+        else:
+            st.error("Enter a finite, positive comparison price to evaluate direct AAPL eligibility.")
+    except (ArithmeticError, ValueError) as error:
+        st.error(f"Apple valuation unavailable. Direct AAPL eligibility is blocked. {error}")
+    effective_cap = 0.0
+    st.metric("Valuation-based direct AAPL cap", f"{valuation_cap:.0%}")
+    st.metric("Effective direct AAPL cap", f"{effective_cap:.0%}")
+    st.caption("Committee-note permission is pending. The effective cap stays at 0% until permission is validated.")
+    st.caption(
+        f"Project 1 WACC continues to use its embedded ${dated_refresh.PRICE:.2f} close. "
+        f"[Source ledger]({SOURCE_LEDGER}) · Commit `{SOURCE_COMMIT}`"
+    )
+    return effective_cap
+
+
+def append_bundled_apple(raw):
+    etf_rows = list(csv.reader(io.StringIO(raw.decode("utf-8-sig"))))
+    with Path(__file__).with_name("data").joinpath("aapl_monthly.csv").open(newline="") as file:
+        apple_rows = list(csv.reader(file))
+    if [row[0] for row in etf_rows] != [row[0] for row in apple_rows]:
+        raise ValueError("Bundled AAPL and ETF dates must match exactly.")
+    combined = io.StringIO()
+    csv.writer(combined).writerows(
+        etf_row + apple_row[1:] for etf_row, apple_row in zip(etf_rows, apple_rows)
+    )
+    return combined.getvalue().encode("utf-8")
+
 
 def portfolio_comparison(current, estimates, eligible, objective, minimum,
                          constrained, is_training, additional_cost):
@@ -154,6 +208,11 @@ additional_cost = cost_bps / 10_000
 upload = st.sidebar.file_uploader("Upload prices.csv", type="csv")
 bundled = st.sidebar.checkbox("Use included Project 2 prices.csv", value=True)
 last_36 = st.sidebar.checkbox("Last 36 months", value=False)
+include_apple = st.sidebar.checkbox(
+    "Include bundled AAPL monthly data", disabled=upload is not None or not bundled,
+    help="Adds AAPL to the frozen classroom snapshot for the capstone search.",
+)
+effective_apple_cap = show_apple_valuation()
 
 try:
     raw = upload.getvalue() if upload is not None else (
@@ -169,6 +228,12 @@ try:
         if last_36:
             st.info("The 36-month switch applies to CSV prices; Meridian has fixed training inputs.")
     else:
+        paper_data = raw if upload is None and bundled else None
+        if paper_data is not None:
+            st.caption("Portfolio data are a frozen classroom snapshot through September 2026, "
+                       "with a later cutoff than the July 31 Apple valuation.")
+            if include_apple:
+                raw = append_bundled_apple(raw)
         text = raw.decode("utf-8-sig")
         loaded = portfolio.estimate_from_csv(io.StringIO(text))
         current = portfolio.estimate_from_csv(io.StringIO(text), last_36=last_36)
@@ -189,18 +254,26 @@ try:
         eligible.append(right.checkbox(f"{asset} reserve-eligible",
                         value=default_eligible[index], key=f"reserve_{dataset}_{index}"))
 
+    bounds = {index: effective_apple_cap for index, ticker in enumerate(current["assets"])
+              if ticker.upper() == "AAPL"}
     as_loaded = portfolio.search_portfolio(loaded["returns"], loaded["volatilities"],
                loaded["correlations"], objective, default_eligible, minimum,
-               additional_cost=additional_cost)
+               additional_cost=additional_cost, upper_bounds=bounds)
     def search_current(cost):
         return portfolio.search_portfolio(estimates, current["volatilities"],
                                           current["correlations"], objective, eligible, minimum,
-                                          additional_cost=cost)
+                                          additional_cost=cost, upper_bounds=bounds)
 
     answer = search_current(additional_cost)
     comparison = portfolio_comparison(current, estimates, eligible, objective, minimum,
                                       answer, raw is None, additional_cost)
     show_portfolio_comparison(comparison, answer, objective, cost_bps)
+    if answer is not None:
+        direct_weight = sum(answer["weights"][index] for index in bounds)
+        st.caption(f"Constrained portfolio direct AAPL weight: {direct_weight:.2%}.")
+    if bounds:
+        st.caption("The formula baselines are diagnostics and keep their formula weights. "
+                   "The issuer check remains unresolved, including indirect Apple exposure through VT.")
 
     with st.expander("Illustrative annual cost stress — 0, 25, 50, and 100 bps"):
         st.caption("These scenarios use the current inputs and fixed cost assumptions. "
@@ -262,10 +335,14 @@ try:
 
     show_weight_change("Largest weight change vs. as loaded at the same cost (percentage points)", as_loaded)
     if upload is None and bundled:
+        paper = (portfolio.estimate_from_csv(io.StringIO(paper_data.decode("utf-8-sig")))
+                 if include_apple else loaded)
         paper_reference = portfolio.search_portfolio(
-            loaded["returns"], loaded["volatilities"], loaded["correlations"],
-            .065, default_eligible, .03,
+            paper["returns"], paper["volatilities"], paper["correlations"],
+            .065, [ticker in {"BIL", "IEF"} for ticker in paper["assets"]], .03,
         )
+        if paper_reference is not None and include_apple:
+            paper_reference["weights"] = paper_reference["weights"] + [0.0]
         show_weight_change("Largest weight change vs. zero-cost paper reference (percentage points)",
                            paper_reference)
         st.caption("The fixed paper reference uses all 59 bundled monthly returns, 0 bps additional "
