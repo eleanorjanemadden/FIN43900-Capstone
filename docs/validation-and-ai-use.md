@@ -12,21 +12,25 @@ My prediction is that the optimizer will still choose 0% direct AAPL and keep th
 
 ### Observed result and reconciliation
 
-[Add after the run. Link the pre-run GitHub commit and dated run evidence. Confirm which input changed and which settings stayed fixed.]
+On December 10, 2026, I changed the Apple comparison price from $308.91 to a hypothetical $110.00. I held the $119.60 fair-value estimate, confirmed committee permission, 59-month return window, 0 bps additional cost, 6.50% return screen, and 3% reserve minimum fixed. The original $308.91 close embedded in the Project 1 WACC calculation stayed fixed. [Pre-run prediction commit](https://github.com/eleanorjanemadden/FIN43900-Capstone/commit/42539f59ae3e4f7721730942e94cade652484019)
 
 | Measure | Archived case | Hypothetical case |
 |---|---:|---:|
-| Apple comparison price | $308.91 | [Actual input] |
-| Estimated Apple fair value per share | $119.60 | [Observed] |
-| Committee permission | [Observed] | [Observed] |
-| Effective direct AAPL cap | [Observed] | [Observed] |
-| Optimized direct AAPL weight | [Observed] | [Observed] |
-| Other portfolio weights | [Observed] | [Observed] |
-| Estimated annual return after additional cost | [Observed] | [Observed] |
-| Estimated annual volatility | [Observed] | [Observed] |
-| Reserve weight and mandate verdicts | [Observed] | [Observed] |
+| Apple comparison price | $308.91 | $110.00 |
+| Estimated Apple fair value per share | $119.60 | $119.60 |
+| Effective direct AAPL cap | 0% | 5% |
+| BIL weight | 60% | 65% |
+| VT weight | 40% | 30% |
+| Direct AAPL weight | 0% | 5% |
+| IEF and LQD weights | 0% each | 0% each |
+| Estimated annual return after additional cost | 6.61% | 6.69% |
+| Estimated annual volatility | 6.05% | 5.40% |
+| Reserve-eligible weight | 60% | 65% |
 
-[Explain where the result matched your prediction, where it differed, and what it means for the paper pilot. Address the valuation screen, the optimizer’s selected weight, and the unresolved issuer-exposure check.]
+I correctly anticipated that the effective AAPL cap would rise to 5%. I expected the optimizer to keep direct AAPL at 0%, but it selected the full 5%. The new allocation reduced VT by 10 percentage points and added 5 points each to BIL and AAPL. My prediction relied too heavily on the archived allocation already passing the return screen. Once Apple became eligible, the optimizer found a mix with lower estimated volatility that still passed the return and reserve screens.
+
+I would use the $110 result as an illustrative paper-pilot scenario. The allocation fails the inherited Project 2 ETF-universe rule because it includes direct AAPL. The 8% single-company issuer check also remains unresolved, including indirect Apple exposure through VT. I would keep the archived 60% BIL / 40% VT mix as the paper-pilot reference and bring the Apple scenario to the committee for review of the eligible universe and total issuer exposure.
+
 
 ## Cross-component validation
 
