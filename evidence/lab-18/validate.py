@@ -47,7 +47,7 @@ class LabChecks(unittest.TestCase):
             path = ROOT / 'data' / f'{ticker}_companyfacts.json'
             source = json.loads(path.with_suffix('.source.json').read_text())
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), source['sha256'])
-            self.assertIn('madden42@purdue.edu', source['user_agent'])
+            self.assertEqual(source['user_agent'], 'FIN43900 academic project [contact redacted]')
             facts = load(ticker)
             for row in screen(facts, ticker)['rows']:
                 for metric in TAGS:

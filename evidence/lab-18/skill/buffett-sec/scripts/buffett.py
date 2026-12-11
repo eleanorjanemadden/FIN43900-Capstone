@@ -4,6 +4,7 @@ from datetime import date, datetime, timezone
 from decimal import Decimal
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import time
@@ -20,18 +21,21 @@ TAGS = {
 LABELS = {'revenue': 'Revenue', 'net_income': 'Net income',
           'operating_cash_flow': 'Operating cash flow', 'capital_spending': 'Capital spending',
           'equity': 'Equity', 'roe': 'ROE %', 'owner_earnings': 'Owner earnings'}
-USER_AGENT = 'Eleanor Madden madden42@purdue.edu FIN43900 academic project'
+RECEIPT_USER_AGENT = 'FIN43900 academic project [contact redacted]'
 
 
 def get_json(url, path):
     """Preserve the exact SEC response, with its URL, time and checksum."""
-    response = requests.get(url, headers={'User-Agent': USER_AGENT}, timeout=45)
+    user_agent = os.environ.get('SEC_USER_AGENT', '').strip()
+    if not user_agent:
+        raise ValueError('Set SEC_USER_AGENT to a project identifier and a reachable contact before downloading SEC data.')
+    response = requests.get(url, headers={'User-Agent': user_agent}, timeout=45)
     response.raise_for_status()
     data = response.json()
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(response.content)
     record = {'url': url, 'retrieved_utc': datetime.now(timezone.utc).isoformat(),
-              'user_agent': USER_AGENT, 'sha256': hashlib.sha256(response.content).hexdigest()}
+              'user_agent': RECEIPT_USER_AGENT, 'sha256': hashlib.sha256(response.content).hexdigest()}
     path.with_suffix('.source.json').write_text(json.dumps(record, indent=2)+'\n')
     time.sleep(0.2)
     return data

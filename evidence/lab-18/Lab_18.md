@@ -13,7 +13,7 @@ Yes, for a clearly defined screen. My skill fixes the data source, annual period
 
 ## R — Represent
 
-My script downloads SEC's ticker-to-CIK mapping and the company's facts using `Eleanor Madden madden42@purdue.edu FIN43900 academic project` as its User-Agent. The email matches the workspace Git configuration. The raw SEC files and `.source.json` records retain the URL, retrieval time and checksum.
+For live SEC downloads, I set `SEC_USER_AGENT` in the shell to a project identifier and a reachable contact. The script sends that value with the request and omits the contact from the saved receipt. Historical receipts use a redacted project label. The raw SEC files and `.source.json` records retain the URL, retrieval time and checksum. Offline runs use the saved data without this setting.
 
 The script uses only USD facts from **10-K** filings. Annual flows require a period of 350–380 inclusive days, covering ordinary calendar years and retail 52/53-week years while excluding quarters and year-to-date periods. It selects the last five distinct annual end dates, rather than trusting `fy` on comparative facts. `fy` can describe the filing year while the fact describes an earlier period. For each required tag and fiscal end, the latest filing wins; the course's first-choice tag is preferred when available, followed by its named fallback. Equity is an instant at that same year-end.
 
