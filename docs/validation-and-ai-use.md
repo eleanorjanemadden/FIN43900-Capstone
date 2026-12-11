@@ -104,7 +104,7 @@ At the hypothetical $110 comparison price, the valuation screen allowed up to 5%
 
 ## Reproduction from a fresh clone
 
-On Dec 10, a reviewer cloned the repository into a new folder and followed the README’s setup and run instructions at commit `[short commit hash]`. With the bundled AAPL data enabled, an Apple comparison price of $308.91, all 59 monthly returns, and 0 bps of additional cost, the Streamlit app reproduced the archived constrained allocation of 60% BIL, 40% VT, and 0% direct AAPL. This run verified that another person could launch the app and reproduce the archived allocation without a Purdue API key.
+On Dec 10, a reviewer cloned the repository into a new folder and followed the README’s setup and run instructions. With the bundled AAPL data enabled, an Apple comparison price of $308.91, all 59 monthly returns, and 0 bps of additional cost, the Streamlit app reproduced the archived constrained allocation of 60% BIL, 40% VT, and 0% direct AAPL. This run verified that another person could launch the app and reproduce the archived allocation without a Purdue API key.
 
 ## Project 2 evidence carried forward
 
