@@ -1,0 +1,415 @@
+1
+00:00:03,280 --> 00:00:07,759
+Hi, I'm Eleanor and in this video I am
+
+2
+00:00:05,920 --> 00:00:11,040
+going to
+
+3
+00:00:07,759 --> 00:00:13,519
+go over my committee presentation for my
+
+4
+00:00:11,040 --> 00:00:16,560
+capstone project.
+
+5
+00:00:13,519 --> 00:00:19,600
+I use ChatGPT through Codex to
+
+6
+00:00:16,560 --> 00:00:23,279
+integrate and validate the capstone and
+
+7
+00:00:19,600 --> 00:00:27,279
+help draft some of my written materials.
+
+8
+00:00:23,279 --> 00:00:29,599
+The app uses Purdue's GenAI Studio to
+
+9
+00:00:27,279 --> 00:00:32,480
+interpret fictional committee notes. I
+
+10
+00:00:29,599 --> 00:00:35,120
+use Gemini 3.8 to independently check
+
+11
+00:00:32,480 --> 00:00:37,840
+one interpretation. The analysis and
+
+12
+00:00:35,120 --> 00:00:39,520
+decision are mine. This project is for
+
+13
+00:00:37,840 --> 00:00:42,000
+education and does not provide
+
+14
+00:00:39,520 --> 00:00:44,960
+investment advice. I'm asking the
+
+15
+00:00:42,000 --> 00:00:48,160
+committee for two decisions. First,
+
+16
+00:00:44,960 --> 00:00:52,480
+continue the 90-day paper pilot at 60%
+
+17
+00:00:48,160 --> 00:00:56,000
+BIL and 40% VT with zero direct Apple
+
+18
+00:00:52,480 --> 00:00:58,079
+and zero live capital. Second, approve
+
+19
+00:00:56,000 --> 00:01:00,399
+the system for paper-pilot scenario
+
+20
+00:00:58,079 --> 00:01:03,960
+analysis and defer approval for live
+
+21
+00:01:00,399 --> 00:01:03,960
+allocation decisions.
+
+22
+00:01:05,280 --> 00:01:11,560
+This is the archived case.
+
+23
+00:01:08,000 --> 00:01:11,560
+At $308.91,
+
+24
+00:01:11,600 --> 00:01:16,320
+Apple is above the dated fair value
+
+25
+00:01:13,600 --> 00:01:18,799
+estimate of $119.60.
+
+26
+00:01:16,320 --> 00:01:22,240
+So, the portfolio holds no direct Apple.
+
+27
+00:01:18,799 --> 00:01:25,759
+The constrained allocation is 60% BIL
+
+28
+00:01:22,240 --> 00:01:25,759
+and 40% VT.
+
+29
+00:01:27,040 --> 00:01:30,280
+I reset.
+
+30
+00:01:35,600 --> 00:01:39,280
+This mix gives the foundation a paper
+
+31
+00:01:37,439 --> 00:01:41,119
+reference while it evaluates how the
+
+32
+00:01:39,280 --> 00:01:43,840
+portfolio would support scholarship
+
+33
+00:01:41,119 --> 00:01:47,439
+payments. At zero additional cost, the
+
+34
+00:01:43,840 --> 00:01:51,520
+estimated annual return is 6.61%.
+
+35
+00:01:47,439 --> 00:01:53,840
+An estimated annual volatility is 6.05%.
+
+36
+00:01:51,520 --> 00:01:56,560
+That's only about 11 basis points above
+
+37
+00:01:53,840 --> 00:01:59,119
+the 6.5% return screen. So, there's
+
+38
+00:01:56,560 --> 00:02:02,119
+limited room for costs or less favorable
+
+39
+00:01:59,119 --> 00:02:02,119
+assumptions.
+
+40
+00:02:05,520 --> 00:02:09,599
+I tested whether Apple could change the
+
+41
+00:02:07,680 --> 00:02:13,360
+allocation if it cleared the valuation
+
+42
+00:02:09,599 --> 00:02:15,360
+screen. At a hypothetical $110 with
+
+43
+00:02:13,360 --> 00:02:17,440
+confirmed authorization, the optimizer
+
+44
+00:02:15,360 --> 00:02:22,000
+chose 65%
+
+45
+00:02:17,440 --> 00:02:24,080
+BIL, 30% VT, and 5% direct Apple. That
+
+46
+00:02:22,000 --> 00:02:26,080
+modeled portfolio passed the numerical
+
+47
+00:02:24,080 --> 00:02:29,520
+return and reserve screens with
+
+48
+00:02:26,080 --> 00:02:31,440
+estimated volatility of 5.4%.
+
+49
+00:02:29,520 --> 00:02:34,239
+I would keep that allocation on the
+
+50
+00:02:31,440 --> 00:02:37,040
+committee scenario agenda. It fails the
+
+51
+00:02:34,239 --> 00:02:39,599
+inherited ETF-only universe rule and I
+
+52
+00:02:37,040 --> 00:02:41,599
+have yet to verify the 8% issuer limit
+
+53
+00:02:39,599 --> 00:02:43,519
+once Apple exposure through VT is
+
+54
+00:02:41,599 --> 00:02:45,280
+included.
+
+55
+00:02:43,519 --> 00:02:46,640
+The deferral case shows what happens
+
+56
+00:02:45,280 --> 00:02:49,519
+when the committee is willing to
+
+57
+00:02:46,640 --> 00:02:53,120
+continue the ETF pilot and postpones the
+
+58
+00:02:49,519 --> 00:02:55,599
+direct Apple decision. At the same $110
+
+59
+00:02:53,120 --> 00:02:58,160
+price, the effective Apple cap fell to
+
+60
+00:02:55,599 --> 00:03:00,560
+zero and the optimizer returned to the
+
+61
+00:02:58,160 --> 00:03:02,959
+original ETF allocation.
+
+62
+00:03:00,560 --> 00:03:05,280
+Before considering direct Apple, I'd
+
+63
+00:03:02,959 --> 00:03:07,519
+require a passing valuation screen,
+
+64
+00:03:05,280 --> 00:03:09,760
+explicit committee authorization, an
+
+65
+00:03:07,519 --> 00:03:13,959
+amendment to the eligible universe, and
+
+66
+00:03:09,760 --> 00:03:13,959
+verified total Apple exposure.
+
+67
+00:03:18,239 --> 00:03:21,840
+I would have the portfolio analyst
+
+68
+00:03:20,159 --> 00:03:24,080
+monitor the paper weights, reserve
+
+69
+00:03:21,840 --> 00:03:26,000
+coverage turnover, estimated costs, and
+
+70
+00:03:24,080 --> 00:03:28,319
+performance against the policy benchmark
+
+71
+00:03:26,000 --> 00:03:29,840
+each month. I'd asked the analyst to
+
+72
+00:03:28,319 --> 00:03:33,040
+bring that record back to the committee
+
+73
+00:03:29,840 --> 00:03:35,280
+at day 90. The reference portfolio was
+
+74
+00:03:33,040 --> 00:03:39,760
+sensitive to the return window. Using
+
+75
+00:03:35,280 --> 00:03:42,959
+the last 36 returns moved VT from 40% to
+
+76
+00:03:39,760 --> 00:03:45,599
+15%. That exceeds my 5 percentage point
+
+77
+00:03:42,959 --> 00:03:48,080
+review threshold. A hypothetical 15
+
+78
+00:03:45,599 --> 00:03:49,680
+basis points of added annual cost also
+
+79
+00:03:48,080 --> 00:03:52,480
+pushed the unchanged reference
+
+80
+00:03:49,680 --> 00:03:54,239
+allocation below the return screen. I
+
+81
+00:03:52,480 --> 00:03:56,239
+would suspend the pilot and return to
+
+82
+00:03:54,239 --> 00:03:59,280
+the committee if no allocation meets
+
+83
+00:03:56,239 --> 00:04:02,560
+both the agreed reserve minimum and the
+
+84
+00:03:59,280 --> 00:04:04,879
+after-cost screen. A weight shift above
+
+85
+00:04:02,560 --> 00:04:06,799
+5 percentage points under the agreed
+
+86
+00:04:04,879 --> 00:04:09,799
+stresses would keep live funding
+
+87
+00:04:06,799 --> 00:04:09,799
+deferred.
+
+88
+00:04:13,760 --> 00:04:19,040
+Before asking for a live allocation
+
+89
+00:04:15,840 --> 00:04:21,519
+vote, I'd need verified issuer exposure
+
+90
+00:04:19,040 --> 00:04:23,919
+and liquidity, agreed reserve and
+
+91
+00:04:21,519 --> 00:04:26,000
+implementation terms, realistic costs,
+
+92
+00:04:23,919 --> 00:04:28,560
+and better evidence that the allocation
+
+93
+00:04:26,000 --> 00:04:31,120
+is stable across reasonable assumptions.
+
+94
+00:04:28,560 --> 00:04:32,639
+I'd also need evidence relevant to the
+
+95
+00:04:31,120 --> 00:04:36,160
+5-year
+
+96
+00:04:32,639 --> 00:04:38,160
+net CPI plus 4% objective. The annual
+
+97
+00:04:36,160 --> 00:04:41,040
+numerical screen gives us one model
+
+98
+00:04:38,160 --> 00:04:43,440
+check. My request today is to continue
+
+99
+00:04:41,040 --> 00:04:45,759
+the ETF paper pilot, assign the
+
+100
+00:04:43,440 --> 00:04:48,400
+portfolio analyst to monitor it, and
+
+101
+00:04:45,759 --> 00:04:50,560
+approve this tool for scenario analysis.
+
+102
+00:04:48,400 --> 00:04:52,240
+At day 90, I'd bring the results back to
+
+103
+00:04:50,560 --> 00:04:57,400
+the committee and explain whether the
+
+104
+00:04:52,240 --> 00:04:57,400
+evidence supports a change. Thank you.

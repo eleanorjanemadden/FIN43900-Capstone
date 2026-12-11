@@ -60,3 +60,11 @@ Without API access, open **Manual fallback**, copy the displayed prompt into Pur
 Run `python analyze.py` separately to regenerate the inherited ETF analysis. It writes [allocations.csv](outputs/allocations.csv), full-precision [estimates](outputs/results.json), and [mandate-checker output](outputs/mandate_search_run.txt). The capstone cases are documented in the [capstone validation record](docs/validation-and-ai-use.md).
 
 The historical annualized return screen and minimum-volatility search support the paper pilot. Live adoption requires stable weights, verified reserve terms, forward return evidence and an explicit cost allowance.
+
+## Capstone recordings
+
+- [Video 1: How I built it with AI](https://youtu.be/WVRXOEdNTkM) · [Corrected captions](docs/capstone-video-1.srt)
+- [Video 2: Technical walkthrough](https://youtu.be/V1z3-Q1IHMQ) · [Corrected captions](docs/capstone-video-2.srt)
+- [Video 3: Committee recommendation](https://youtu.be/LXa-YEGnH9E) · [Corrected captions](docs/capstone-video-3.srt)
+
+[Submission manifest](docs/manifest.md)
