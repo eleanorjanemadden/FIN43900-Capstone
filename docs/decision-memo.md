@@ -11,6 +11,8 @@ The analysis and decision are mine. This work is for education, not investment a
 
 ## Evidence and trade-offs
 
+**Starting decision frame and completed capstone.** The inherited Project 2 decision was whether to pilot a long-only ETF allocation under the foundation’s reserve and return screens. The completed capstone adds the dated Apple valuation and a committee-authorization check to test when direct AAPL could enter the same portfolio search. The archived ETF recommendation still stands. The new evidence gives the committee a specific Apple scenario to review. [Inherited mandate](../PROJECT2-MANDATE.md) · [Archived capstone result](visible-executed-output.md)
+
 I combined the July 31, 2026 Project 1 Apple valuation with the Project 2 minimum-volatility search. The estimated fair value was **$119.60 per share**. The $308.91 archived close stays embedded in the valuation’s cost-of-capital calculation. Editing the comparison price changes the eligibility screen only. The allocation uses a separate frozen classroom sample through **September 2026**, which includes months after the valuation date. All three cases below use 59 monthly returns, the 6.50% numerical return screen, a 3% reserve floor, and zero additional annual cost. [Archived and authorized runs](validation-and-ai-use.md#observed-result-and-reconciliation) · [Deferral run](validation-and-ai-use.md#challenge-and-independent-system-comparison)
 
 | Case | Valuation cap → effective AAPL cap | Constrained BIL / VT / AAPL | Estimated annual return / volatility | Eligible reserve | Return / reserve / ETF universe |
