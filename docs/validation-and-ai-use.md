@@ -31,6 +31,22 @@ I correctly anticipated that the effective AAPL cap would rise to 5%. I expected
 
 I would use the $110 result as an illustrative paper-pilot scenario. The allocation fails the inherited Project 2 ETF-universe rule because it includes direct AAPL. The 8% single-company issuer check also remains unresolved, including indirect Apple exposure through VT. I would keep the archived 60% BIL / 40% VT mix as the paper-pilot reference and bring the Apple scenario to the committee for review of the eligible universe and total issuer exposure.
 
+### Observed result — higher return objective
+
+I increased the annual after-cost return objective from 6.00% to 10.00%. My pre-run prediction was that raising the objective would change the constrained portfolio weights. The run used the bundled price data with AAPL included, the full return window, a 3.00% minimum reserve, and 0 bps of additional annual cost.
+
+| Measure | Constrained portfolio at 10.00% objective |
+|---|---:|
+| BIL weight | 10.00% |
+| VT weight | 90.00% |
+| IEF, LQD, and direct AAPL weights | 0.00% each |
+| Estimated annual return after additional cost | 10.31% |
+| Estimated annual volatility | 13.44% |
+| Reserve-eligible weight | 10.00% |
+| After-cost return screen (≥10.00%) | Pass |
+| Reserve allocation (≥3.00%) | Pass |
+
+The weights changed as I predicted. The tighter return screen led the optimizer to select a portfolio with 90% in VT and 10% in BIL. This mix cleared the new return screen by 0.31 percentage points and retained enough BIL to pass the reserve minimum. The result shows the trade-off in this run: meeting the higher estimated return threshold required an equity-heavy allocation with 13.44% estimated annual volatility. The return is a model estimate, and the rolling five-year CPI + 4% objective, liquidity, and issuer-exposure checks remain unresolved.
 
 ## Cross-component validation
 
