@@ -38,7 +38,7 @@ The Apple valuation supplies a direct-position limit to the portfolio optimizer.
 
 The archived comparison price of $308.91 exceeds the calculated fair value of $119.60 per share. With the archived price, all months, and zero additional cost, the AAPL-enabled run reproduced 60% BIL and 40% VT, with 0% in IEF, LQD, and direct AAPL. The estimated annual return was 6.6145% and estimated annual volatility was 6.0518%. The reported validation run passed 74 checks. The checks included enforcement of the 0% and 5% weight bounds and validation of the committee-note workflow. [Validation script](../validate.py)
 
-[Add the cross-component test evidence. Show the allocation the optimizer would select in a labeled test fixture when AAPL is permitted, then show the valuation screen forcing direct AAPL to 0% in that same fixture. Link the executed test or its output.]
+I held the hypothetical Apple comparison price at $110 and compared two committee decisions. With confirmed authorization, the effective direct AAPL cap was 5% and the optimizer selected 65% BIL, 30% VT, and 5% AAPL. With the deferral note, the valuation screen still allowed up to 5% direct AAPL, but the effective cap fell to 0%. The constrained optimizer returned to 60% BIL, 40% VT, and 0% direct AAPL. This test shows that the allocation respects the committee’s deferral even when Apple passes the valuation screen.
 
 ## Live AI output and verification
 
@@ -48,29 +48,47 @@ The model captured the authorization and the conditions in the sentence it quote
 
 The app checks the response format and verifies that the supporting quote appears verbatim in the source note. Permission can affect the cap only after I confirm the interpretation. Editing the note or replacing the interpretation clears that confirmation. [AI function and prompt](../committee_ai.py)
 
-[Link the exact prompt and note sent for this run and the captured response or screenshot.]
 
 ### Challenge and independent system comparison
 
-[Use a fictional note that proposes adding Apple but authorizes only the existing ETF pilot. Run the same prompt and note through Purdue GenAI Studio and a second AI system in a fresh session. Save both responses before comparing them.]
+On December 10, 2026, I tested whether Purdue GenAI Studio’s `gpt-oss:120b` could distinguish an analyst’s proposal from an adopted committee decision. The fictional note proposed a 5% direct AAPL position. The committee approved continuing the existing BIL/VT paper pilot and deferred a decision on direct Apple exposure.
 
-| System | Model/version shown | Interaction date | Output and supporting quote | My verification and decision |
-|---|---|---|---|---|
-| Purdue GenAI Studio API | [Identifier shown] | [Actual date] | [Link and result] | [What the note supports and whether you accepted or withheld confirmation] |
-| [Second AI system] | [Identifier shown] | [Actual date] | [Link and result] | [Where the systems agreed or differed and how you resolved it] |
+The model returned `not_permitted` and quoted “deferred a decision on any direct Apple position until its next meeting.” I accepted the classification because the quote matches the note and supports withholding permission for a direct AAPL position at this meeting. At the hypothetical $110 comparison price, the valuation-based cap was 5%, and the effective direct AAPL cap was 0%.
 
-[Explain what the systems handled well and where either struggled. If both handled the note correctly, describe the distinction you checked and report that result.]
+At the hypothetical $110 comparison price, the valuation screen allowed up to 5% direct AAPL. The committee’s deferral reduced the effective cap to 0%. The constrained optimizer selected 0% direct AAPL and returned to 60% BIL and 40% VT. The equal-weight and inverse-volatility columns are comparison baselines and can display AAPL weights even when the constrained portfolio excludes it.
+
+On December 10, 2026, I gave Purdue GenAI Studio (`gpt-oss:120b`) and Google Gemini 3.8 the same classification prompt and fictional Meridian committee note. I ran Gemini in a fresh chat without showing it Purdue’s response.
+
+> The analyst proposed adding a 5% direct AAPL position to the 90-day paper pilot. The committee approved continuing the existing BIL/VT pilot and deferred a decision on any direct Apple position until its next meeting.
+
+| System | Classification | Supporting quote |
+|---|---|---|
+| Purdue GenAI Studio · `gpt-oss:120b` | `not_permitted` | “deferred a decision on any direct Apple position until its next meeting.” |
+| Google Gemini 3.8 | `not_permitted` | “deferred a decision on any direct Apple position until its next meeting” |
+
+Gemini returned:
+
+```json
+{
+  "status": "not_permitted",
+  "quote": "deferred a decision on any direct Apple position until its next meeting"
+}
+```
+
+I checked both quotes against the original note. Each is a verbatim excerpt. Gemini’s excerpt ends before the final period. I agreed with both classifications because the committee deferred direct AAPL and approved continuing the existing BIL/VT pilot.
+
+At the hypothetical $110 comparison price, the valuation screen allowed up to 5% direct AAPL. The Purdue interpretation reduced the effective cap to 0%, and the constrained optimizer selected 0% AAPL, 60% BIL, and 40% VT. The two systems agreed on the interpretation of this note, and the Streamlit run verified that the committee’s deferral was enforced in the allocation.
 
 ### Other material AI use
 
-| Tool and model/version shown | Interaction date | Key prompt and output | Verification and reflection |
-|---|---|---|---|
-| ChatGPT through Codex · [model/version shown, or state that it was not exposed] | [Actual date] | [Link the prompt and output for the valuation integration or optimizer change] | [Describe what you checked, what worked, and any change you made after reviewing the output] |
-| ChatGPT through Codex · [model/version shown, or state that it was not exposed] | [Actual date] | [Link the prompt and output for the validation or app work] | [Describe the check you ran and what it established] |
+| Interaction | Prompt and output summary | How I checked it |
+|---|---|---|
+| **Codex — Step 5A valuation integration** | I asked Codex to reuse the dated Project 1 valuation and feed its eligibility result into the Project 2 optimizer. It integrated the calculation and kept the archived $308.91 WACC input separate from the editable comparison price. | I checked that the app reproduced $119.60 fair value and that the archived allocation stayed at 60% BIL and 40% VT. The reported validation run passed 63 checks, including the 0% and 5% weight bounds. |
+| **Codex — Step 5B committee-note workflow** | I asked Codex to add one Purdue GenAI Studio call, verify the supporting quote, and require analyst confirmation before permission could affect the allocation. | The local validation run passed 74 checks. I then tested the live workflow with an authorization note and a deferral note, and checked the constrained weights at $110 under each. The live run also exposed a macOS certificate issue that I resolved before reproducing the API call. |
 
 ## Reproduction from a fresh clone
 
-[After someone follows the README independently, add the date, the commit they used, what they ran, the result they reproduced, and any setup problem they encountered. Link their dated note or screenshot. State whether they reproduced the archived allocation, the AI workflow, or both.]
+On Dec 10, a reviewer cloned the repository into a new folder and followed the README’s setup and run instructions at commit `[short commit hash]`. With the bundled AAPL data enabled, an Apple comparison price of $308.91, all 59 monthly returns, and 0 bps of additional cost, the Streamlit app reproduced the archived constrained allocation of 60% BIL, 40% VT, and 0% direct AAPL. This run verified that another person could launch the app and reproduce the archived allocation without a Purdue API key.
 
 ## Project 2 evidence carried forward
 
@@ -84,4 +102,6 @@ The inherited GS10 panel supplies dated monitoring context for IEF and LQD. The 
 
 The 6.50% after-cost screen uses historical return estimates and an assumed 2.50% inflation rate. Meeting that screen does not establish that the portfolio will earn CPI plus 4% net of costs over a rolling five-year period. The 8% single-company limit remains unresolved, including how Apple exposure through VT should be counted. The dated Apple valuation and portfolio return estimates also use different cutoffs, which the app displays separately.
 
-[After validation, state your portfolio recommendation and your separate decision to approve, revise, defer, or reject the system for a specific use. Explain what evidence would change each decision. Link the final decision memo.]
+Portfolio action. I recommend continuing the 90-day paper pilot at 60% BIL and 40% VT, with 0% direct AAPL and no live capital. I would return to the committee if the reserve minimum or after-cost return screen became infeasible. The $110 case showed that a 5% Apple position could improve the modeled allocation under the tested inputs. Before adding direct AAPL, I would require explicit committee authorization, approval to expand the ETF-only universe, and verification of total Apple exposure, including the position held through VT.
+
+System-use decision. I would approve the system for comparing paper-pilot scenarios and defer approval for live allocations. The system showed how valuation and committee permission can change an eligible allocation. Before reconsidering live use, I would require verified issuer exposure and liquidity, realistic cost assumptions, and evidence that the recommendation remains stable across reasonable return estimates. Passing the 6.50% numerical screen does not establish that the portfolio will meet the rolling five-year net CPI + 4% objective.
