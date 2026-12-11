@@ -4,7 +4,7 @@ I used ChatGPT through Codex to integrate my Project 1 Apple valuation and Proje
 
 The analysis and decision are mine. This project is for education and does not provide investment advice.
 
-The fictional scholarship foundation’s committee is deciding whether to pilot a long-only ETF allocation. I recommend a 90-day paper pilot at 60% BIL / 40% VT as the zero-additional-cost reference, with live allocation deferred. [Decision memo](docs/decision-memo.md)
+The fictional scholarship foundation’s committee is deciding whether to pilot a long-only ETF allocation. I recommend a 90-day paper pilot at 60% BIL / 40% VT as the zero-additional-cost reference, with live allocation deferred. [Decision memo](docs/decision-memo.md) · [Launch-post draft](docs/launch-post.md) · [Capstone submission manifest](docs/manifest.md)
 
 ## Install
 
@@ -21,7 +21,7 @@ On Windows PowerShell, activate with `.\.venv\Scripts\Activate.ps1` after creati
 ## Run
 
 ```bash
-python analyze.py && python -m streamlit run app.py
+python -m streamlit run app.py
 ```
 
 ### Reproduce the archived allocation
@@ -57,14 +57,6 @@ Enter a fictional Meridian note and click **Interpret note** to submit it to Pur
 
 Without API access, open **Manual fallback**, copy the displayed prompt into Purdue GenAI Studio, paste the model's actual JSON response, and click **Validate pasted output**. The app marks the result as manually supplied and applies the same schema, quote, and confirmation checks. The app starts without a credential. Run `python validate.py` to exercise both paths with local fixtures.
 
-The command writes [allocations.csv](outputs/allocations.csv), full-precision estimates in `outputs/results.json`, and mandate-checker output in `outputs/mandate_search_run.txt`. [Visible executed result](outputs/week-12-result.md)
-
-## Submission recordings
-
-
-
-## Files and limitations
-
-
+Run `python analyze.py` separately to regenerate the inherited ETF analysis. It writes [allocations.csv](outputs/allocations.csv), full-precision [estimates](outputs/results.json), and [mandate-checker output](outputs/mandate_search_run.txt). The capstone cases are documented in the [capstone validation record](docs/validation-and-ai-use.md).
 
 The historical annualized return screen and minimum-volatility search support the paper pilot. Live adoption requires stable weights, verified reserve terms, forward return evidence and an explicit cost allowance.
